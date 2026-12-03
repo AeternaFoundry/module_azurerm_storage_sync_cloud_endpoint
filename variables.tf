@@ -20,11 +20,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_sync_cloud_endpoints : (
+        can(regex("^[0-9a-zA-Z-_. ]*[0-9a-zA-Z-_]$", v.name))
+      )
+    ])
+    error_message = "can only consist of letters, numbers, spaces, and any of the following characters: '.-_' and that does not end with characters: '. '"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_sync_cloud_endpoints : (
+        (can(regex("^[0-9a-z-]+$", v.file_share_name))) && (length(v.file_share_name) >= 3 && length(v.file_share_name) <= 63) && (!can(regex("^-", v.file_share_name))) && (!can(regex("[-]{2,}", v.file_share_name)))
+      )
+    ])
+    error_message = "all of: only lowercase alphanumeric characters and hyphens allowed; must be between 3 and 63 characters; cannot begin with a hyphen; does not allow consecutive hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_sync_cloud_endpoints : (
         v.storage_account_tenant_id == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.storage_account_tenant_id)))
       )
     ])
     error_message = "must be a valid UUID"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
