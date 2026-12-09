@@ -8,6 +8,10 @@ Required:
     - storage_sync_group_id
 Optional:
     - storage_account_tenant_id
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
 EOT
 
   type = map(object({
@@ -16,6 +20,11 @@ EOT
     storage_account_id        = string
     storage_sync_group_id     = string
     storage_account_tenant_id = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
